@@ -3,21 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f6f4">
+  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131e2c" media="(prefers-color-scheme: dark)">
   <title>연태 3박 4일</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./fonts/yantai-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./trip.css">
   <script type="module" src="./trip.js"></script>
 </head>
 <body>
   <main class="shell">
     <section id="guide" data-panel aria-labelledby="guide-title">
-      <header class="cover guide-cover">
-        <img src="./images/penglai.webp" width="1280" height="854" alt="펑라이의 해안 절벽과 그 위로 이어지는 누각" fetchpriority="high">
-        <div class="cover-copy">
-          <h1 id="guide-title">연태 <span>3박 4일</span></h1>
-          <p>2027년 1월 12–15일</p>
-        </div>
-        <a class="photo-credit" href="https://www.ourchinastory.com/cn/11998/" target="_blank" rel="noopener noreferrer">펑라이각 사진</a>
+      <header class="guide-masthead">
+        <h1 id="guide-title">연태</h1>
+        <p class="guide-dates"><strong>1월 12–15일</strong><span>2027년 · 3박 4일</span></p>
       </header>
       <div id="guide-stage" class="guide-stage"></div>
     </section>
@@ -51,7 +50,7 @@
 
     <section id="stay" class="page" data-panel hidden aria-labelledby="stay-title">
       <header class="page-heading">
-        <h1 id="stay-title">어디서 잘까</h1>
+        <h1 id="stay-title">숙소 비교</h1>
         <p>1/12–15 · 3박 · 2인 · 조식 제외</p>
       </header>
       <div class="stay-options" role="group" aria-label="객실 비교">

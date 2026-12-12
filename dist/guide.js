@@ -1,9 +1,9 @@
 const order = ['stay', 'sight', 'timing', 'cap', 'style'];
 const stayOptions = [
-  ['new', '건물까지 신축이어야 해', '2024년에 신축 개업한 인디고만 남겨요.'],
-  ['walk', '구시가지에서 걸어 다닐래', '옌타이산과 소청리까지 걸을 수 있는 아투어를 우선해요.'],
-  ['sea', '넓은 바다 전망이 좋아', '진사탄 해변과 55㎡ 객실을 갖춘 인디고를 우선해요.'],
-  ['value', '동선과 비용을 같이 비교할래', '두 숙소를 열어 두고 조건을 더 맞춰 볼게요.']
+  ['new', '신축 건물만', '2024년 개업 · 55㎡'],
+  ['walk', '구시가지 도보 우선', '기존 타워 · 2026년 개업 · 30㎡'],
+  ['sea', '넓은 객실과 바다 전망 우선', '인디고를 먼저 보고, 예산에 따라 아투어도 비교해요.'],
+  ['value', '동선과 비용을 함께 비교', '두 숙소를 놓고 날짜별 이동과 지출을 비교해요.']
 ];
 const sights = [
   ['must', '펑라이각은 꼭 가고 싶어', '도착일이 어려우면 목요일에 시간을 비워 둬요.'],
@@ -131,7 +131,7 @@ export function mountGuide({ stage, plans, draft, evaluate, budgetLabel, dayItem
     };
     switch (step) {
       case 'stay':
-        return ['숙소에서 우선할 건?', '두 곳 모두 금연 객실로 비교해요. 조식은 빼고 현지에서 아침을 먹어요.', '', stayOptions];
+        return ['숙소에서 우선할 건?', '금연 객실 · 3박 · 조식 제외', '', stayOptions];
       case 'sight':
         return ['펑라이각을 얼마나 보고 싶어요?', '', hotelHint[answers.stay], sights];
       case 'timing':
@@ -157,24 +157,34 @@ export function mountGuide({ stage, plans, draft, evaluate, budgetLabel, dayItem
     meter.max = sequence.length;
     meter.value = index + 1;
     meter.setAttribute('aria-label', '여행 조건 선택 진행');
-    progress.append(meter, make('span', (index + 1) + '/' + sequence.length));
+    const segments = make('span', '', 'guide-segments');
+    segments.setAttribute('aria-hidden', 'true');
+    for (let position = 0; position < sequence.length; position++) {
+      segments.append(make('i', '', position <= index ? 'is-filled' : ''));
+    }
+    meter.className = 'sr-only';
+    progress.append(meter, segments, make('span', (index + 1) + ' / ' + sequence.length));
     const [title, note, context, options] = question(step);
     const heading = make('h2', title, 'guide-title');
-    const group = make('div', '', 'guide-options');
+    const group = make('div', '', step === 'stay' ? 'guide-options guide-hotel-options' : 'guide-options');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', title);
     for (const [key, label, detail] of options) {
       const choice = button('', 'guide-choice', () => choose(step, key));
       if (answers[step] === key) choice.classList.add('is-chosen');
       choice.append(make('strong', label), make('span', detail));
-      const roomPhoto = step === 'stay' ? { new: 'b', walk: 'a', sea: 'b' }[key] : null;
+      const roomPhoto = step === 'stay' ? { new: 'b', walk: 'a' }[key] : null;
       if (roomPhoto) {
         const photo = make('img');
         photo.src = images[roomPhoto];
         photo.alt = '';
         photo.width = 680;
         photo.height = 383;
-        choice.prepend(photo);
+        const facts = make('span', '', 'guide-room-facts');
+        const metadata = make('small');
+        metadata.append(...detail.split(' · ').map(part => make('span', part)));
+        facts.append(make('strong', label), make('span', roomPhoto === 'b' ? '호텔 인디고' : '아투어'), metadata);
+        choice.replaceChildren(photo, facts);
         choice.classList.add('guide-room-choice');
       }
       group.append(choice);
@@ -182,6 +192,22 @@ export function mountGuide({ stage, plans, draft, evaluate, budgetLabel, dayItem
     stage.append(progress, heading);
     if (note) stage.append(make('p', note, 'guide-note'));
     if (context) stage.append(make('p', context, 'guide-context'));
+    if (step === 'sight') {
+      const view = make('figure', '', 'guide-landmark');
+      const photo = make('img');
+      photo.src = './images/penglai.webp';
+      photo.alt = '절벽 위 펑라이각에서 바라본 옌타이 바다';
+      photo.width = 1280;
+      photo.height = 854;
+      const caption = make('figcaption');
+      const attribution = make('a', '펑라이각 사진');
+      attribution.href = 'https://www.ourchinastory.com/cn/11998/';
+      attribution.target = '_blank';
+      attribution.rel = 'noopener noreferrer';
+      caption.append(attribution);
+      view.append(photo, caption);
+      stage.append(view);
+    }
     stage.append(group);
     if (index > 0) stage.append(button('이전 선택', 'guide-link', () => move(sequence[index - 1])));
   }
